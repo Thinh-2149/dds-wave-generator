@@ -23,7 +23,7 @@ module test;
             if(passed !== 1'b1) $fatal(1,"Cycle %0d: %s",cycle,message);
         end
     endtask
-integer expected;
+integer expected, amplitude_error;
 real angle;
     initial begin
         $dumpfile("build/trace.vcd"); $dumpvars(0,test);
@@ -39,7 +39,9 @@ real angle;
             tick;
             angle=6.283185307179586*(i%16)/16.0;
             expected=$rtoi(127.5+127.5*$sin(angle)+0.5);
-            check(phase==(i*16)%256 && amplitude>=expected-1 && amplitude<=expected+1,"sine reference");
+            amplitude_error = $signed({1'b0,amplitude}) - expected;
+            check(phase==(i*16)%256 && amplitude_error>=-1 && amplitude_error<=1,"sine reference");
+            if (i==12) check(amplitude==0,"exact trough amplitude");
         end
         phase_in=250; load_phase=1; tick; load_phase=0; increment=10; tick;
         check(phase==4 && amplitude==128,"wrap from 250 to 4");
